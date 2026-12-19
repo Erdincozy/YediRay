@@ -1,0 +1,18 @@
+# İmza ve gizli dosyalar — asla repoya girmesin
+*.jks
+*.keystore
+KEYSTORE-PASSWORD.txt
+local.properties
+
+# Derleme çıktıları
+.gradle/
+build/
+app/build/
+android-shell/.gradle/
+android-shell/build/
+android-shell/app/build/
+
+# Editör / işletim sistemi
+.idea/
+*.iml
+.DS_Store
