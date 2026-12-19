@@ -16,7 +16,11 @@ Metro, Metrobüs, tramvay, Marmaray, füniküler, teleferik ve vapur hatlarını
 
 ## Ekran Görüntüleri
 
-<!-- Ekran görüntüleri buraya eklenecek -->
+| Ana ekran | Rota |
+|---|---|
+| ![Ana ekran](screenshots/ana-ekran.jpg) | ![Rota](screenshots/rota.jpg) |
+| **Sesli yürüyüş navigasyonu** | **Açılış** |
+| ![Sesli yürüyüş navigasyonu](screenshots/yuruyus-navigasyonu.jpg) | ![Açılış](screenshots/acilis.jpg) |
 
 ## Kurulum
 
