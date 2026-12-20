@@ -63,3 +63,8 @@ resmi duyurular için ilgili kurumların kanallarını takip edin.
 ## Lisans
 
 Bu kişisel bir projedir; ayrıca belirtilmedikçe tüm hakları saklıdır.
+
+
+## Telif ve Kullanım Şartları
+
+Geliştiricilere ve firmalara duyuru: YediRay'in yazılımı, tasarımı, adı ve görselleri sahibine aittir. Program, kişisel ücretsiz kullanım için sunulmuştur. Sahibinin yazılı izni olmaksızın programın tamamı veya bir bölümü kopyalanamaz, değiştirilemez, başka adla dağıtılamaz, satılamaz ve ticari bir ürünün parçası olarak kullanılamaz. Bu hükümlere aykırı kullanım halinde yasal haklar saklıdır. © 2026 Erdinç Özyıldırım. Tüm hakları saklıdır.
