@@ -8,6 +8,10 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.BitmapFactory;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -29,6 +33,12 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -48,6 +58,55 @@ public class MainActivity extends Activity {
     private volatile boolean ttsReady = false;
     private volatile boolean ttsTurkishOk = false;
     private final List<String[]> pendingUtterances = new ArrayList<>();
+    // Pusula kalibrasyonu: manyetik sensör doğruluğu (JS: startCompassAccuracy).
+    private SensorManager sensorManager;
+    private Sensor compassSensor;
+    private volatile int compassAccuracy = -1; // -1 bilinmiyor, 0..3 Android
+    private volatile boolean compassAccuracyWanted = false;
+    private boolean compassAccuracyRegistered = false;
+    // GitHub güncelleme sistemi (JS: getUpdateState/checkForUpdates/...).
+    private UpdateManager updateManager;
+
+    private final SensorEventListener compassAccuracyListener = new SensorEventListener() {
+        @Override public void onSensorChanged(SensorEvent event) {
+            if (event.accuracy >= 0) setCompassAccuracy(event.accuracy);
+        }
+        @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {
+            setCompassAccuracy(accuracy);
+        }
+    };
+
+    private void setCompassAccuracy(int accuracy) {
+        int value = Math.max(0, Math.min(3, accuracy));
+        if (value == compassAccuracy) return;
+        compassAccuracy = value;
+        if (webView != null) {
+            runOnUiThread(() -> webView.evaluateJavascript(
+                    "window.__yrCompassAccuracy && window.__yrCompassAccuracy(" + value + ")", null));
+        }
+    }
+
+    private synchronized void registerCompassAccuracy() {
+        if (compassAccuracyRegistered) return;
+        if (sensorManager == null) {
+            sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        }
+        if (sensorManager == null) return;
+        compassSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+        if (compassSensor == null) {
+            compassSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        }
+        if (compassSensor == null) return;
+        compassAccuracyRegistered = sensorManager.registerListener(
+                compassAccuracyListener, compassSensor, SensorManager.SENSOR_DELAY_UI);
+    }
+
+    private synchronized void unregisterCompassAccuracy() {
+        if (sensorManager != null && compassAccuracyRegistered) {
+            sensorManager.unregisterListener(compassAccuracyListener);
+        }
+        compassAccuracyRegistered = false;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +126,14 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         createNotificationChannel();
+        updateManager = new UpdateManager(this);
+        updateManager.setListener(json -> runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__yrUpdateState && window.__yrUpdateState("
+                                + org.json.JSONObject.quote(json) + ")", null);
+            }
+        }));
         initTts();
         setupWebView();
         requestStartupPermissions();
@@ -132,6 +199,10 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 injectPolyfills();
+                if (updateManager != null) {
+                    updateManager.pushState();
+                    updateManager.maybeAutoCheck();
+                }
                 long elapsed = System.currentTimeMillis() - splashShownAt;
                 long delay = Math.max(0, 2500 - elapsed);
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -214,6 +285,107 @@ public class MainActivity extends Activity {
         public void stopSpeaking() {
             synchronized (pendingUtterances) { pendingUtterances.clear(); }
             if (tts != null) tts.stop();
+        }
+        @JavascriptInterface
+        public void startCompassAccuracy() {
+            compassAccuracyWanted = true;
+            runOnUiThread(() -> registerCompassAccuracy());
+        }
+        @JavascriptInterface
+        public String getCompassAccuracy() {
+            // Bilinmiyorsa boş: JS bunu "ölçülemedi" sayar, 0 (güvenilir
+            // değil) ile karıştırmaz.
+            return compassAccuracy >= 0 ? String.valueOf(compassAccuracy) : "";
+        }
+        @JavascriptInterface
+        public String getUpdateState() {
+            return updateManager != null ? updateManager.stateJson() : "{\"native\":true}";
+        }
+        @JavascriptInterface
+        public void checkForUpdates() {
+            if (updateManager != null) updateManager.checkManually();
+        }
+        @JavascriptInterface
+        public void downloadUpdate() {
+            if (updateManager != null) updateManager.download();
+        }
+        @JavascriptInterface
+        public void installUpdate() {
+            runOnUiThread(() -> { if (updateManager != null) updateManager.install(); });
+        }
+        @JavascriptInterface
+        public void setUpdateAutoCheck(boolean on) {
+            if (updateManager != null) updateManager.setAutoCheck(on);
+        }
+        @JavascriptInterface
+        public void setUpdateAutoDownload(boolean on) {
+            if (updateManager != null) updateManager.setAutoDownload(on);
+        }
+@JavascriptInterface
+        public void fetchLiveBuses(String hatKodu, String requestId) {
+            // Canlı İETT araç konumu: SOAP isteği native tarafta yapılır
+            // (WebView/tarayıcı CORS'una takılmaz), sonuç JS'e JSON olarak döner.
+            final String hat = hatKodu == null ? "" : hatKodu.trim();
+            final String reqId = requestId == null ? "" : requestId;
+            if (!hat.matches("[A-Za-z0-9ÇĞİÖŞÜçğıöşü]{1,8}")) {
+                liveBusCallback(reqId, null);
+                return;
+            }
+            new Thread(() -> {
+                String result = null;
+                HttpURLConnection conn = null;
+                try {
+                    String body = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+                            + "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body>"
+                            + "<GetHatOtoKonum_json xmlns=\"http://tempuri.org/\"><HatKodu>"
+                            + hat + "</HatKodu></GetHatOtoKonum_json>"
+                            + "</soap:Body></soap:Envelope>";
+                    conn = (HttpURLConnection) new URL(
+                            "https://api.ibb.gov.tr/iett/FiloDurum/SeferGerceklesme.asmx").openConnection();
+                    conn.setRequestMethod("POST");
+                    conn.setConnectTimeout(12000);
+                    conn.setReadTimeout(15000);
+                    conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "text/xml; charset=utf-8");
+                    conn.setRequestProperty("SOAPAction", "http://tempuri.org/GetHatOtoKonum_json");
+                    try (OutputStream os = conn.getOutputStream()) {
+                        os.write(body.getBytes(StandardCharsets.UTF_8));
+                    }
+                    if (conn.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                        StringBuilder sb = new StringBuilder();
+                        try (BufferedReader br = new BufferedReader(new InputStreamReader(
+                                conn.getInputStream(), StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = br.readLine()) != null) sb.append(line);
+                        }
+                        String xml = sb.toString();
+                        int a = xml.indexOf("<GetHatOtoKonum_jsonResult>");
+                        int b = xml.indexOf("</GetHatOtoKonum_jsonResult>");
+                        if (a >= 0 && b > a) {
+                            result = xml.substring(a + 27, b)
+                                    .replace("&quot;", "\"").replace("&amp;", "&")
+                                    .replace("&lt;", "<").replace("&gt;", ">");
+                            if (!result.trim().startsWith("[")) result = null;
+                        }
+                    }
+                } catch (Exception ignored) {
+                    result = null;
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+                liveBusCallback(reqId, result);
+            }).start();
+        }
+        private void liveBusCallback(String reqId, String json) {
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "window.__yrLiveBuses && window.__yrLiveBuses("
+                                    + org.json.JSONObject.quote(reqId) + ","
+                                    + (json == null ? "null" : org.json.JSONObject.quote(json))
+                                    + ")", null);
+                }
+            });
         }
         @JavascriptInterface
         public void exitApp() {
@@ -384,12 +556,15 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        unregisterCompassAccuracy();
+        if (updateManager != null) updateManager.shutdown();
         if (tts != null) { tts.stop(); tts.shutdown(); tts = null; }
         super.onDestroy();
     }
 
     @Override
     protected void onPause() {
+        unregisterCompassAccuracy();
         super.onPause();
         if (webView != null) webView.onPause();
     }
@@ -398,5 +573,10 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        if (compassAccuracyWanted) registerCompassAccuracy();
+        if (updateManager != null) {
+            updateManager.pushState();
+            updateManager.maybeAutoCheck();
+        }
     }
 }
