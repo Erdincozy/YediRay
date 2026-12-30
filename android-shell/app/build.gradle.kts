@@ -7,8 +7,8 @@ android {
         applicationId = "com.istanbul.yediray.maps"
         minSdk = 24
         targetSdk = 35
-        versionCode = 71435
-        versionName = "7.14.35"
+        versionCode = 71436
+        versionName = "7.14.36"
     }
     signingConfigs {
         create("release") {
