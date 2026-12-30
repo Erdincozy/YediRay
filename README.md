@@ -10,7 +10,7 @@ YediRay, İstanbul toplu taşımasının raylı sistem ve deniz ulaşımı kısm
 
 Hesap gerekmez, reklam yoktur, uygulama içi satın alma yoktur.
 
-**Güncel sürüm: v7.14.35** (22 Aralık 2026)
+**Güncel sürüm: v7.14.36** (30 Aralık 2026)
 
 ## Ekran Görüntüleri
 
@@ -57,8 +57,9 @@ Raylı istasyona uzak bir noktadan başlıyorsanız veya hedefiniz istasyona uza
 
 - İstanbulkart tarifesine göre **tahmini ücret**, aktarma indirimleriyle birlikte adım adım dökümüyle
 - Tam, öğrenci ve indirimli kart türleri
-- Resmi TUHİM tarife sayfasına bağlantı; tarife değişirse ücretler Ayarlar'dan elle düzenlenebilir
-- Ücretler tahminidir; resmi bilgi için TUHİM tarifesi esastır
+- Ücretler Metro İstanbul'un resmi servisinden otomatik kontrol edilir; zam gelirse aktarma/mesafe/vapur ücretleri oranla güncellenip tahmini olarak işaretlenir, kimse dosya güncellemek zorunda değildir
+- Kendi tarife ekranı vardır; harici bağlantı İETT resmi ücret tarifesi sayfasına gider, PDF açılmaz
+- Ücretler tahminidir; resmi bilgi için İETT tarifesi esastır
 
 ## Sesli Yürüyüş Navigasyonu
 
@@ -98,7 +99,7 @@ Ana ekranda YediRay logosuna dokunmak Ayarlar'ı açar:
 
 ### Android (APK)
 
-1. [Releases](https://github.com/Erdincozy/YediRay/releases) sayfasından güncel `YediRay-v7.14.35.apk` dosyasını indirin
+1. [Releases](https://github.com/Erdincozy/YediRay/releases) sayfasından güncel `YediRay-v7.14.36.apk` dosyasını indirin
 2. Dosyayı açıp kurun; eski sürümün üstüne kurulursa ayarlarınız ve verileriniz korunur
 3. Uygulama konum ve bildirim izni ister: konum en yakın istasyon ve yürüyüş navigasyonu için, bildirim yeni duyurular için kullanılır
 
@@ -118,7 +119,7 @@ Ana ekranda YediRay logosuna dokunmak Ayarlar'ı açar:
 - İETT durak/güzergâh ve minibüs verileri: İBB Açık Veri (GTFS)
 - Duyurular: Metro İstanbul servisleri (çalışma anında çekilir)
 - Vapur seferleri: Şehir Hatları tarifesi
-- Ücretler: TUHİM İstanbulkart tarifesi
+- Ücretler: Metro İstanbul resmi ücret servisi ve İETT ücret tarifesi
 - Yürüyüş rotaları: OSRM (OpenStreetMap tabanlı)
 
 Veri kaynakları kendi lisanslarına tabidir. Sefer saatleri ve ücretler bilgilendirme amaçlıdır; resmi duyurular için ilgili kurumların kanallarını takip edin.
@@ -130,12 +131,12 @@ Veri kaynakları kendi lisanslarına tabidir. Sefer saatleri ve ücretler bilgil
 - 🚧 rozetli istasyonlar (Atakent, SBÜ Hastanesi) henüz hizmete açılmamıştır; rota hesabında işaretlenerek gösterilir
 - B2 banliyö hattına ara verilmiştir, rotaya dahil edilmez
 
-## v7.14.35 Yenilikleri (22 Aralık 2026)
+## v7.14.36 Yenilikleri (30 Aralık 2026)
 
-- Ayarlar anahtarları ve Navigasyonu başlat butonları mavi Liquid Glass oldu; anahtar topuzu basıp sürükleyince pürüzsüz berrak cama dönüyor
-- Kapalıdan açma ve parmakla kaydırma akıcılığı düzeltildi
-- Uygulama iconu, açılış ekranları ve ana ekran logosu Dinle mavisine geçti
-- Bu sürüm, v7.14.17'den beri eklenen otobüs/minibüs beslemesi, canlı otobüs, pusula kalibrasyonu, yatay/tablet düzeni ve güncelleme sistemini de içerir
+- Ücret tarifesi PDF tuşu kaldırıldı; PDF açarken oluşan boş ekran/çökme sorunu giderildi
+- Yerine uygulamanın kendi tarife ekranı geldi: ilk biniş ve aktarma ücretleri tablo hâlinde, son kontrol zamanı ile
+- Ücretler Metro İstanbul'un resmi servisinden otomatik kontrol edilir; zam gelirse diğer ücretler oranla güncellenir
+- Harici tarife bağlantısı İETT resmi ücret tarifesi sayfasına gider
 
 ## Geliştirme
 
