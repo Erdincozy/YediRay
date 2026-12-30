@@ -1640,6 +1640,12 @@
   .fare-pdf-btn { border: none; background: var(--accent-soft); color: var(--accent);
     font-weight: 700; font-size: 13.5px; padding: 10px 16px; border-radius: var(--radius-pill);
     cursor: pointer; margin: 6px 0; }
+  .fare-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .fare-table th, .fare-table td { padding: 10px 6px; text-align: right;
+    border-bottom: 1px solid var(--glass-border); color: var(--text-primary); }
+  .fare-table th { color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+  .fare-table th:first-child, .fare-table td:first-child { text-align: left; font-weight: 700; }
+  .fare-table-note { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
   .feeder-box { background: rgba(255,149,0,0.12); border: 1px solid rgba(255,149,0,0.25);
     border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 12px;
     font-size: 13.5px; line-height: 1.55; color: var(--text-primary); }
@@ -2587,7 +2593,7 @@
         <div class="cell-text"><h4>İstanbulkart Tipi</h4><p>Ücret hesabı bu karta göre yapılır</p></div>
       </div>
       <div style="padding:0 20px 14px;display:flex;gap:8px;">
-        <button type="button" class="fare-pdf-btn" style="flex:1;" onclick="openCurrentFarePdf()">📄 Tarife PDF</button>
+        <button type="button" class="fare-pdf-btn" style="flex:1;" onclick="openFareTable()">🧾 Ücret Tarifesi</button>
         <button type="button" class="fare-pdf-btn" style="flex:1;" onclick="openFareEditor()">✏️ Ücretlendirme</button>
       </div>
       <div class="fare-type-row">
@@ -2618,7 +2624,7 @@
       <div class="settings-cell yr-stacked-cell">
         <div class="cell-text">
           <h4 class="yr-h4-ico"><img class="yr-update-ico" src="data:image/webp;base64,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" alt="">Güncellemeler</h4>
-          <p id="yr-update-current">Geçerli sürüm: v7.14.35</p>
+          <p id="yr-update-current">Geçerli sürüm: v7.14.36</p>
           <div class="yr-update-status" id="yr-update-status">Güncelleme durumu yükleniyor…</div>
           <div class="yr-update-progress" id="yr-update-progress"><i id="yr-update-progress-bar"></i></div>
           <div class="yr-update-actions">
@@ -2639,9 +2645,24 @@
     </div>
 
     <div class="settings-disclaimer">
-      YediRay v7.14.35 · Veriler şematiktir. Sefer &amp; kesinti için resmî kurumların duyurularını takip edin.<br>
+      YediRay v7.14.36 · Veriler şematiktir. Sefer &amp; kesinti için resmî kurumların duyurularını takip edin.<br>
       <button type="button" class="support-blue-link" onclick="openSupport()">Hakkında &amp; Destek</button>
     </div>
+  </div>
+</div>
+
+<!-- Ücret Tarifesi Modalı -->
+<div class="apple-modal" id="fare-table-modal">
+  <div class="modal-top-bar">
+    <button class="modal-back-link" onclick="closeFareTable()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      <span>Geri</span>
+    </button>
+    <div class="modal-top-title">Ücret Tarifesi</div>
+    <div style="width:60px;"></div>
+  </div>
+  <div style="overflow-y:auto;padding:16px 20px 32px;">
+    <div id="fare-table-body"></div>
   </div>
 </div>
 
@@ -2660,7 +2681,7 @@
     <div id="fare-editor-rows"></div>
     <div style="display:flex;gap:8px;margin-top:18px;">
       <button type="button" class="fare-pdf-btn" style="flex:1;" onclick="saveFareEditor()">Kaydet</button>
-      <button type="button" class="fare-pdf-btn" style="flex:1;" onclick="resetFareEditor()">Gömülü Tarifeye Dön</button>
+      <button type="button" class="fare-pdf-btn" style="flex:1;" onclick="resetFareEditor()">Otomatik Tarifeye Dön</button>
     </div>
     <div id="fare-editor-info" style="margin-top:12px;font-size:13px;color:var(--text-secondary);"></div>
   </div>
@@ -5143,13 +5164,13 @@ function routeAlternativesHtml() {
 
 
 // Ücret tarifesi: İBB Meclisi 17.07.2026 / 813 sayılı karar, 20.07.2026'dan geçerli.
-// Uygulama açılışta resmî TUHİM sayfasını kontrol eder; yeni tarife PDF'i çıkmışsa uyarır.
+// PDF yok: açılışta Metro İstanbul'un resmî bilet fiyatı servisi kontrol edilir;
+// ilk biniş ücreti değişmişse aktarma/mesafe/vapur aynı oranla ölçeklenir (tahmini).
 // Vapur tutarları işletmeci/hatta göre değişir; arayüzde ≈ tahmini gösterilir,
 // kesin ücret gibi sunulmaz.
 const FARE = {
   effective: "20.07.2026",
-  sourceUrl: "https://tuhim.ibb.gov.tr/ucret-tarifeler/",
-  knownPdf: "İstanbulkart.pdf",
+  serviceUrl: "https://api.ibb.gov.tr/MetroIstanbul/api/MetroMobile/V2/GetTicketPrice/TR",
   base:    { tam: 46.20, ogrenci: 22.55, indirimli: 33.08 },
   transfer:{ tam: [34.40, 26.42, 17.18], ogrenci: [11.21, 10.62, 9.26], indirimli: [21.16, 16.50, 11.21] },
   ferryTransfer: { tam: [41.43, 34.28, 29.92], ogrenci: [12.03, 11.42, 9.94], indirimli: [22.85, 17.77, 12.03] },
@@ -5168,8 +5189,29 @@ let fareType = localStorage.getItem("yediray-fare-type") || "tam";
 // Elle girilen tarife (istisnalar dahil): {base:{tam,ogrenci,indirimli}, transfer:{tam:[..],..}}
 let fareOverride = null;
 try { fareOverride = JSON.parse(localStorage.getItem("yediray-fare-override") || "null"); } catch {}
-function effBase(type) { return fareOverride?.base?.[type] ?? FARE.base[type] ?? FARE.base.tam; }
-function effTransfer(type) { return fareOverride?.transfer?.[type] ?? FARE.transfer[type] ?? FARE.transfer.tam; }
+// Metro İstanbul servisinden son başarılı ücretler: {base:{tam,ogrenci,indirimli,ogrenci30?}, at:ms}
+let fareService = null;
+try { fareService = JSON.parse(localStorage.getItem("yediray-fare-service") || "null"); } catch {}
+if (!fareService?.base?.tam) fareService = null;
+let fareServiceAttemptOk = null; // null: henüz denenmedi, true/false: son deneme
+function fareServiceRatio() { return fareService ? fareService.base.tam / FARE.base.tam : 1; }
+function fareServiceScaled() {
+  if (!fareService) return false;
+  return ["tam", "ogrenci", "indirimli"].some(t =>
+    fareService.base[t] != null && Math.abs(fareService.base[t] - FARE.base[t]) > 0.005);
+}
+function effBase(type) {
+  if (fareOverride?.base?.[type] != null) return fareOverride.base[type];
+  if (fareService?.base?.[type] != null) return fareService.base[type];
+  // Serviste bu kart tipi yoksa gömülü ücret Tam oranıyla ölçeklenir (tahmini).
+  return (FARE.base[type] ?? FARE.base.tam) * fareServiceRatio();
+}
+function effTransfer(type) {
+  if (fareOverride?.transfer?.[type]) return fareOverride.transfer[type];
+  const t = FARE.transfer[type] ?? FARE.transfer.tam;
+  const r = fareServiceRatio();
+  return r === 1 ? t : t.map(v => v * r);
+}
 function fareRatio() { return effBase("tam") / FARE.base.tam; }
 const FARE_TYPES = [["tam","Tam"],["ogrenci","Öğrenci"],["indirimli","İndirimli"]];
 function openFareEditor() {
@@ -5184,7 +5226,10 @@ function openFareEditor() {
   }).join("");
   document.getElementById("fare-editor-rows").innerHTML = rows;
   document.getElementById("fare-editor-info").textContent = fareOverride
-    ? "Elle girilen tarife kullanılıyor." : `Gömülü tarife: ${FARE.effective}`;
+    ? "Elle girilen tarife kullanılıyor; otomatik kontrol bu değerleri ezmez."
+    : fareServiceScaled()
+      ? "Metro İstanbul servisinden güncellenen ücretler gösteriliyor; aktarma ücretleri oranla ölçeklendiği için tahminidir. Elle girersen senin değerlerin kullanılır."
+      : `Gömülü tarife: ${FARE.effective}`;
   document.getElementById("fare-modal").classList.add("open");
 }
 function closeFareEditor() { document.getElementById("fare-modal").classList.remove("open"); }
@@ -5205,7 +5250,6 @@ function resetFareEditor() {
   fareOverride = null; localStorage.removeItem("yediray-fare-override");
   openFareEditor(); setFareType(fareType);
 }
-let fareCheckInfo = null;
 // Mesafe/vapur ölçeği kart tipinin (elle girilmişse güncel) ilk biniş
 // ücretinden türetilir; Tam için bu, Tam oranının kendisidir. Oran her
 // kaleme yalnızca bir kez uygulanır (eskiden vapur aktarmasında iki kezdi).
@@ -5263,58 +5307,149 @@ function fareBoxHtml(steps) {
   const fare = calculateFare(steps);
   const typeLabel = { tam: "Tam", ogrenci: "Öğrenci", indirimli: "İndirimli" }[fareType] || "Tam";
   const detail = fare.items.map(x => `${x.isSea ? "≈" : ""}${x.lineId} ₺${x.price.toFixed(2).replace(".", ",")}${x.lineId === "M12" && x.price === 0 ? " (ücretsiz)" : ""}${x.nightDouble ? " (gece çift ücret)" : ""}${x.isSea ? " (tahmini)" : ""}`).join(" + ");
-  const check = fareCheckInfo
-    ? (fareCheckInfo.newTariff
-        ? `<div style="color:var(--danger);font-weight:700;">⚠️ Resmî sayfada yeni tarife belgesi var, fiyatlar değişmiş olabilir. <a data-yr-href="${FARE.sourceUrl}" target="_blank" rel="noopener">Tarifeyi gör</a></div>`
-        : `<div>Tarife kontrolü: ${fareCheckInfo.at} · bilinen belge adı değişmemiş (gömülü tarife ${FARE.effective})</div>`)
-    : `<div>Tarife: ${FARE.effective} · <a data-yr-href="${FARE.sourceUrl}" target="_blank" rel="noopener">resmî kaynak</a></div>`;
+  const check = `<div>${fareStatusText()}</div>`;
   const hasBusAccess = [state.accessStart, state.accessEnd].some(a => a && (a.kind === "bus" || a.kind === "minibus"));
   const busFareNote = hasBusAccess ? `<div style="color:var(--danger);font-weight:700;margin-bottom:6px;">⚠️ Bu ücret yalnızca YediRay hatlarını kapsar. Otobüs/minibüs binişleri ve aktarmaları dahil değildir.</div>` : "";
-  const ferryNote = fare.ferryEstimate ? " Vapur ücreti tahminîdir; işletmeci ve hatta göre değişebilir, kesin ücret için resmî tarifeye bakın." : "";
+  const ferryNote = fare.ferryEstimate ? " Vapur ücreti tahminîdir; işletmeci ve hatta göre değişebilir, kesin ücret turnikede kesilendir." : "";
   const nightNote = fare.nightDouble
     ? " 00:30–05:30 Gece Metrosu çift ücreti hesaba dahil edildi (Metrobüs hariç)."
     : " Gece Metrosu hatlarında 00:30–05:30 çift tarife uygulanır (Metrobüs hariç); kalkış o aralıktaysa hesaba dahil edilir.";
   return `<div class="fare-box">
     <div class="fare-box-head"><span class="yr-fare-title"><img class="yr-cards-fare" src="data:image/png;base64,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" alt="İstanbulkartlar">İstanbulkart (${typeLabel})</span><strong>${fare.ferryEstimate ? "≈" : ""}₺${fare.total.toFixed(2).replace(".", ",")}</strong></div>
-    <div class="fare-box-sub">${busFareNote}${detail}<br><button type="button" class="fare-pdf-btn" onclick="openCurrentFarePdf()">📄 Güncel Tarife PDF'ini Aç</button><br>Aktarma indirimi 120 dk içinde geçerli; Metrobüs/Marmaray/M11 mesafeye göre, çıkışta iade okutmayı unutmayın.${ferryNote}${nightNote}${check}</div>
+    <div class="fare-box-sub">${busFareNote}${detail}<br><button type="button" class="fare-pdf-btn" onclick="openFareTable()">🧾 Ücret Tarifesi</button><br>Aktarma indirimi 120 dk içinde geçerli; Metrobüs/Marmaray/M11 mesafeye göre, çıkışta iade okutmayı unutmayın.${ferryNote}${nightNote}${check}</div>
   </div>`;
 }
 
-async function openCurrentFarePdf() {
-  // Her fiyat güncellemesinde yeni uygulama gerekmesin: resmî sayfadaki
-  // güncel İstanbulkart tarifesi PDF'ini bulup açar; olmazsa tarife sayfasını açar.
-  const win = window.open("", "_blank");
-  try {
-    const res = await fetch(FARE.sourceUrl, { cache: "no-store" });
-    if (!res.ok) throw new Error("http");
-    const html = await res.text();
-    const pdfs = [...html.matchAll(/href="([^"]*\.pdf)"/gi)].map(x => x[1]);
-    const pdf = pdfs.find(p => decodeURIComponent(p).toLocaleLowerCase("tr").includes("istanbulkart"));
-    const url = pdf ? new URL(pdf, FARE.sourceUrl).href : FARE.sourceUrl;
-    if (win) win.location.href = url; else window.open(url, "_blank");
-  } catch {
-    if (win) win.location.href = FARE.sourceUrl; else window.open(FARE.sourceUrl, "_blank");
-  }
+function fareFmtDateTime(ms) {
+  const d = new Date(ms);
+  const p = n => String(n).padStart(2, "0");
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+function fareStatusText() {
+  if (fareOverride) {
+    return fareService
+      ? `Elle girilen ücretler kullanılıyor. Metro İstanbul servisi: Tam ₺${fareService.base.tam.toFixed(2).replace(".", ",")} · Son kontrol: ${fareFmtDateTime(fareService.at)}`
+      : `Elle girilen ücretler kullanılıyor. Tarife: ${FARE.effective}`;
+  }
+  if (fareService && fareServiceAttemptOk === false) {
+    return `Son kontrol yapılamadı; ${fareFmtDateTime(fareService.at)} tarihli Metro İstanbul ücretleri kullanılıyor.`;
+  }
+  if (fareService && fareServiceScaled()) {
+    return `Ücretler Metro İstanbul servisinden güncellendi: ${fareFmtDateTime(fareService.at)} · aktarma/mesafe/vapur tahmini (oranla ölçeklendi)`;
+  }
+  if (fareService) {
+    return `Tarife: ${FARE.effective} · Son kontrol: ${fareFmtDateTime(fareService.at)} (Metro İstanbul)`;
+  }
+  return fareServiceAttemptOk === false
+    ? `Tarife: ${FARE.effective} · Son kontrol yapılamadı, gömülü ücretler kullanılıyor`
+    : `Tarife: ${FARE.effective} · Ücret kontrolü yapılıyor…`;
+}
+function yrFareMoney(v) { return "₺" + v.toFixed(2).replace(".", ","); }
+function renderFareTable() {
+  const el = document.getElementById("fare-table-body");
+  if (!el) return;
+  const scaled = !fareOverride && fareServiceScaled();
+  const rows = FARE_TYPES.map(([type, label]) => {
+    const t = effTransfer(type);
+    const mark = scaled ? "~" : "";
+    return `<tr><td>${label}</td><td>${yrFareMoney(effBase(type))}</td>` +
+      t.map(v => `<td>${mark}${yrFareMoney(v)}</td>`).join("") + `</tr>`;
+  });
+  if (fareService?.base?.ogrenci30 != null) {
+    rows.push(`<tr><td>30+ Öğrenci</td><td>${yrFareMoney(fareService.base.ogrenci30)}</td><td>—</td><td>—</td><td>—</td></tr>`);
+  }
+  el.innerHTML = `
+    <table class="fare-table">
+      <thead><tr><th>Kart</th><th>İlk biniş</th><th>1. aktarma</th><th>2. aktarma</th><th>3.+ aktarma</th></tr></thead>
+      <tbody>${rows.join("")}</tbody>
+    </table>
+    <div class="fare-table-note">${fareStatusText()}<br>
+    Aktarma indirimi 120 dk içinde geçerli. Metrobüs, Marmaray ve M11 mesafeye göre ücretlendirilir; çıkışta iade okutmayı unutmayın.
+    Vapur ücreti tahminîdir. Gece Metrosu hatlarında 00:30–05:30 çift tarife uygulanır (Metrobüs hariç).<br>
+    <a data-yr-href="https://www.iett.istanbul/icerik/IETT-Toplu-Ulasim-ucret-Tarifesi" target="_blank" rel="noopener" style="font-weight:700;">İETT resmî tarife sayfası ›</a></div>`;
+}
+function openFareTable() {
+  renderFareTable();
+  document.getElementById("fare-table-modal").classList.add("open");
+  checkFareService();
+}
+function closeFareTable() { document.getElementById("fare-table-modal").classList.remove("open"); }
 
-async function checkFareTariff() {
+// Metro İstanbul bilet fiyatı servisi: [{Type, TicketPrices:[{Name, Price}]}]
+// Price metin döner ("46,20 ₺"). İsimler değişebileceği için dayanıklı
+// eşleştirme + makul aralık kontrolü yapılır; Tam bulunamazsa cevap reddedilir.
+function yrParseFarePrice(raw) {
+  if (typeof raw === "number") return raw > 0 ? raw : null;
+  if (typeof raw !== "string") return null;
+  const m = raw.replace(/[^0-9.,]/g, "").match(/\d[\d.,]*/);
+  if (!m) return null;
+  let t = m[0];
+  if (t.includes(",") && t.includes(".")) t = t.replace(/\./g, "").replace(",", ".");
+  else t = t.replace(",", ".");
+  const v = parseFloat(t);
+  return v > 0 ? v : null;
+}
+function yrNormFareName(x) {
+  return String(x || "").toLocaleLowerCase("tr")
+    .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+    .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
+    .replace(/â/g, "a").replace(/î/g, "i");
+}
+function yrExtractServiceFares(data) {
+  const cats = Array.isArray(data) ? data : (data?.Data || data?.data || []);
+  if (!Array.isArray(cats)) return null;
+  const found = {};
+  for (const cat of cats) {
+    const items = cat?.TicketPrices || cat?.ticketPrices || [];
+    if (!Array.isArray(items)) continue;
+    for (const it of items) {
+      const name = yrNormFareName((cat?.Type || "") + " " + (it?.Name || it?.name || ""));
+      if (/abonman|mavi|elektronik|gecislik|kart bedeli|vize|aylik/.test(name)) continue;
+      const price = yrParseFarePrice(it?.Price ?? it?.price);
+      if (price == null) continue;
+      let key = null;
+      if (/30/.test(name) && /ogrenci/.test(name)) key = "ogrenci30";
+      else if (/ogrenci/.test(name)) key = "ogrenci";
+      else if (/sosyal|indirimli|ogretmen|60/.test(name)) key = "indirimli";
+      else if (/(^|[^a-z])tam([^a-z]|$)|anonim/.test(name)) key = "tam";
+      if (key && found[key] == null) found[key] = price;
+    }
+  }
+  const ranges = { tam: [10, 300], ogrenci: [5, 200], indirimli: [5, 250], ogrenci30: [5, 300] };
+  for (const k of Object.keys(found)) {
+    const [lo, hi] = ranges[k];
+    if (found[k] < lo || found[k] > hi) delete found[k];
+  }
+  if (found.tam == null) return null;
+  for (const k of ["ogrenci", "indirimli", "ogrenci30"]) {
+    if (found[k] != null && (found[k] < found.tam * 0.15 || found[k] > found.tam * 1.05)) delete found[k];
+  }
+  return found;
+}
+let fareServiceInFlight = false;
+async function checkFareService() {
+  if (fareServiceInFlight) return;
+  fareServiceInFlight = true;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
-    const res = await fetch(FARE.sourceUrl, { cache: "no-store", signal: ctrl.signal });
+    const res = await fetch(FARE.serviceUrl, { cache: "no-store", signal: ctrl.signal });
     if (!res.ok) throw new Error("http");
-    const html = await res.text();
-    if (!/istanbulkart|ücret tarif/i.test(html)) throw new Error("unexpected content");
-    const pdfs = [...html.matchAll(/href="([^"]*\.pdf)"/gi)].map(x => x[1]);
-    const istanbulkart = pdfs.find(p => { try { return decodeURIComponent(p).toLocaleLowerCase("tr").includes("istanbulkart"); } catch { return false; } });
-    if (!istanbulkart) throw new Error("tariff pdf not found");
-    fareCheckInfo = {
-      at: formatHHMM(new Date()),
-      newTariff: !decodeURIComponent(istanbulkart).includes(FARE.knownPdf)
-    };
+    const base = yrExtractServiceFares(await res.json());
+    if (!base) throw new Error("unexpected content");
+    const changed = !fareService ||
+      ["tam", "ogrenci", "indirimli", "ogrenci30"].some(k => fareService.base[k] !== base[k]);
+    fareService = { base, at: Date.now() };
+    fareServiceAttemptOk = true;
+    try { localStorage.setItem("yediray-fare-service", JSON.stringify(fareService)); } catch {}
+    if (changed && routeAlternatives.length) setFareType(fareType);
   } catch {
-    fareCheckInfo = null; // bağlantı/CORS/içerik doğrulanamazsa başarı iddia edilmez
-  } finally { clearTimeout(timer); }
+    fareServiceAttemptOk = false; // gömülü/önbellek ücretler kalır, çökme yok
+  } finally {
+    clearTimeout(timer);
+    fareServiceInFlight = false;
+    if (document.getElementById("fare-table-modal")?.classList.contains("open")) renderFareTable();
+  }
 }
 function setFareType(t) {
   fareType = t;
@@ -9556,7 +9691,7 @@ function liveAnnouncementsHtml() {
 
 
 /* v7.14.29: GitHub güncelleme sistemi (APK köprüsü; tarayıcıda dürüst durum) */
-const YR_APP_VERSION = "7.14.35";
+const YR_APP_VERSION = "7.14.36";
 let yrUpdateState = null;
 function yrUpdateBridge() {
   const n = window.YediRayNative;
@@ -9867,9 +10002,9 @@ window.addEventListener("load", () => {
   updateAnnNotifyBtn();
   updateAnnouncementBadge();
   setInterval(() => { refreshAnnouncements(false); }, 5 * 60 * 1000); // APK arka planda da çalışsın diye görünürlük şartı yok
-  checkFareTariff();
+  checkFareService();
   triggerFirstInstallLogoOnboarding();
-  setInterval(checkFareTariff, 6 * 60 * 60 * 1000);
+  setInterval(checkFareService, 6 * 60 * 60 * 1000);
 
   const ibbCache = applyCachedIbbStations();
   rebuildIndexes();
@@ -10010,6 +10145,7 @@ window.addEventListener("load", () => {
       if (exitOpen()) { window.__yrHideExitConfirm(); return true; }
       if (isOpen("wn-far-backdrop")) { yrHideWalkFarDialog(); return true; }
       if (isOpen("yr-calibration-backdrop")) { cancelCompassCalibration(); return true; }
+      if (isOpen("fare-table-modal")) { closeFareTable(); return true; }
       if (isOpen("fare-modal")) { closeFareEditor(); return true; }
       if (isOpen("support-modal")) { closeSupport(); return true; }
       if (isOpen("alerts-modal")) { closeAlertsModal(); return true; }
